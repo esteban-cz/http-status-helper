@@ -21,6 +21,7 @@ import {
   STATUS_CODES_BY_CODE,
   STATUS_GROUP_ORDER
 } from './statusCodes'
+import { StatusCodeTreeProvider } from './statusCodeTreeProvider'
 import type { StatusCodeCategory, StatusCodeInfo } from './types'
 
 const STATUS_CODE_REGEX = /\b([1-5]\d{2})\b/
@@ -41,6 +42,13 @@ type StatusOrBackQuickPickItem = vscode.QuickPickItem & {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider(
+      'httpStatus.codes',
+      new StatusCodeTreeProvider()
+    )
+  )
+
   context.subscriptions.push(
     vscode.languages.registerHoverProvider('*', {
       provideHover(document, position) {
@@ -78,51 +86,69 @@ export function activate(context: vscode.ExtensionContext): void {
   )
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('httpStatus.insertCode', async () => {
-      while (true) {
-        const category = await pickCategory()
-        if (!category) {
+    vscode.commands.registerCommand(
+      'httpStatus.insertCode',
+      async (argument?: unknown) => {
+        const selectedStatus = resolveStatusCode(argument)
+        if (selectedStatus) {
+          await insertCodeIntoEditor(String(selectedStatus.code))
           return
         }
 
         while (true) {
-          const statusOrBack = await pickCode(category)
-          if (statusOrBack === 'back') {
-            break
-          }
-
-          if (!statusOrBack) {
+          const category = await pickCategory()
+          if (!category) {
             return
           }
 
-          await insertCodeIntoEditor(String(statusOrBack.code))
-          return
+          while (true) {
+            const statusOrBack = await pickCode(category)
+            if (statusOrBack === 'back') {
+              break
+            }
+
+            if (!statusOrBack) {
+              return
+            }
+
+            await insertCodeIntoEditor(String(statusOrBack.code))
+            return
+          }
         }
       }
-    })
+    )
   )
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('httpStatus.openDocs', async () => {
-      const picked = await vscode.window.showQuickPick(
-        STATUS_CODES.slice()
-          .sort((a, b) => a.code - b.code)
-          .map<StatusQuickPickItem>((status) => ({
-            label: status.title,
-            description: status.category,
-            detail: status.description,
-            status
-          })),
-        { placeHolder: 'Select an HTTP status code to open docs' }
-      )
+    vscode.commands.registerCommand(
+      'httpStatus.openDocs',
+      async (argument?: unknown) => {
+        let selectedStatus = resolveStatusCode(argument)
 
-      if (!picked) {
-        return
+        if (!selectedStatus) {
+          const picked = await vscode.window.showQuickPick(
+            STATUS_CODES.slice()
+              .sort((a, b) => a.code - b.code)
+              .map<StatusQuickPickItem>((status) => ({
+                label: status.title,
+                description: status.category,
+                detail: status.description,
+                status
+              })),
+            { placeHolder: 'Select an HTTP status code to open docs' }
+          )
+
+          if (!picked) {
+            return
+          }
+
+          selectedStatus = picked.status
+        }
+
+        const url = `https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/${selectedStatus.code}`
+        await vscode.env.openExternal(vscode.Uri.parse(url))
       }
-
-      const url = `https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/${picked.status.code}`
-      void vscode.env.openExternal(vscode.Uri.parse(url))
-    })
+    )
   )
 }
 
@@ -256,4 +282,28 @@ function getFileExtension(fileName: string): string {
   }
 
   return normalized.slice(lastDotIndex + 1)
+}
+
+function isStatusCodeInfo(value: unknown): value is StatusCodeInfo {
+  if (!value || typeof value !== 'object') {
+    return false
+  }
+
+  const candidate = value as Partial<StatusCodeInfo>
+  return (
+    typeof candidate.code === 'number' &&
+    STATUS_CODES_BY_CODE[candidate.code] !== undefined
+  )
+}
+
+function resolveStatusCode(value: unknown): StatusCodeInfo | undefined {
+  if (isStatusCodeInfo(value)) {
+    return STATUS_CODES_BY_CODE[value.code]
+  }
+
+  if (!value || typeof value !== 'object' || !('status' in value)) {
+    return undefined
+  }
+
+  return resolveStatusCode(value.status)
 }

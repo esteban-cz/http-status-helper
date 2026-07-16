@@ -270,7 +270,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
   },
   {
     code: 413,
-    title: '413 Payload Too Large',
+    title: '413 Content Too Large',
     description:
       'The request payload is larger than the server is willing or able to process.',
     category: '4xx'
@@ -291,7 +291,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
   },
   {
     code: 416,
-    title: '416 Requested Range Not Satisfiable',
+    title: '416 Range Not Satisfiable',
     description:
       'The requested byte range cannot be fulfilled for the target resource.',
     category: '4xx'
@@ -319,7 +319,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
   },
   {
     code: 422,
-    title: '422 Unprocessable Entity',
+    title: '422 Unprocessable Content',
     description:
       'The server understands the request syntax but cannot process the contained instructions.',
     category: 'WebDAV/Other'
@@ -336,6 +336,13 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     description:
       'The request failed because it depended on another request that failed.',
     category: 'WebDAV/Other'
+  },
+  {
+    code: 425,
+    title: '425 Too Early',
+    description:
+      'The server is unwilling to risk processing a request that might be replayed.',
+    category: '4xx'
   },
   {
     code: 426,

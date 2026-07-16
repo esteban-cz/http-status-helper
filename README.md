@@ -34,11 +34,20 @@
   2. pick a code
   3. insert numeric value only (`404`)
 - Command to open docs for a selected code.
+- Activity Bar view with all status codes sorted numerically:
+  - select a code to open its MDN documentation
+  - use the insert action to add it to the active editor
 
 ## Commands
 
 - `HTTP Status: Insert Code` (`httpStatus.insertCode`)
 - `HTTP Status: Open Docs` (`httpStatus.openDocs`)
+
+## Status Code Sidebar
+
+Select the HTTP Status Helper icon in the Activity Bar to open the complete,
+numerically sorted status code list. Select a code to open its documentation, or
+use its insert action to add the numeric code at the current editor selection.
 
 ## Settings
 
@@ -50,6 +59,12 @@
 ---
 
 ## Release Notes
+
+## v1.0.2
+
+- Added an Activity Bar view with all HTTP status codes sorted numerically
+- Added sidebar actions to open documentation and insert a selected code
+- Added status code 425 and updated renamed status code titles
 
 ## v1.0.1
 

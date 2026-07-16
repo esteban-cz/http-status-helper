@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.2 - 7/16/2026
+
+- Added an Activity Bar view with all HTTP status codes sorted numerically
+- Added sidebar actions to open documentation and insert a selected code
+- Added status code 425 and updated renamed status code titles
+
 ## v1.0.1 - 02/19/2026
 
 - Added `httpStatus.hover.enabledFiletypes`
