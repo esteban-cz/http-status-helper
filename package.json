@@ -1,8 +1,8 @@
 {
-  "version": "1.0.2",
+  "version": "1.1.0",
   "name": "http-status-helpers",
   "displayName": "HTTP Status Helper",
-  "description": "Hover and insert HTTP status codes in VS Code.",
+  "description": "Search, copy, and insert HTTP status codes. Hover over a code for its meaning and documentation.",
   "publisher": "esty",
   "license": "GPL-3.0-only",
   "repository": {
@@ -27,9 +27,19 @@
   "contributes": {
     "commands": [
       {
+        "command": "httpStatus.searchCodes",
+        "title": "HTTP Status: Search Codes",
+        "icon": "$(search)"
+      },
+      {
         "command": "httpStatus.insertCode",
         "title": "HTTP Status: Insert Code",
         "icon": "$(insert)"
+      },
+      {
+        "command": "httpStatus.copyCode",
+        "title": "HTTP Status: Copy Code",
+        "icon": "$(copy)"
       },
       {
         "command": "httpStatus.openDocs",
@@ -57,16 +67,26 @@
     "menus": {
       "view/title": [
         {
+          "command": "httpStatus.searchCodes",
+          "when": "view == httpStatus.codes",
+          "group": "navigation@1"
+        },
+        {
           "command": "httpStatus.insertCode",
           "when": "view == httpStatus.codes",
-          "group": "navigation"
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [
         {
           "command": "httpStatus.insertCode",
           "when": "view == httpStatus.codes && viewItem == httpStatusCode",
-          "group": "inline"
+          "group": "inline@1"
+        },
+        {
+          "command": "httpStatus.copyCode",
+          "when": "view == httpStatus.codes && viewItem == httpStatusCode",
+          "group": "inline@2"
         }
       ]
     },

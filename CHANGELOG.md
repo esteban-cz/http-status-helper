@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.0
+
+- Added **Search Codes** and **Copy Code** to the Command Palette and sidebar.
+- Replaced the insert command's category picker with search by number, name, and keyword.
+- Added aliases for renamed codes, refreshed MDN and RFC links, and included draft status `104 Upload Resumption Supported`.
+
 ## v1.0.2 - 7/16/2026
 
 - Added an Activity Bar view with all HTTP status codes sorted numerically

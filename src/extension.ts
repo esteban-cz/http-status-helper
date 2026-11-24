@@ -16,29 +16,20 @@
 
 import * as vscode from 'vscode'
 import {
-  STATUS_CODE_GROUPS,
+  getStatusCodeDocsUrl,
   STATUS_CODES,
-  STATUS_CODES_BY_CODE,
-  STATUS_GROUP_ORDER
+  STATUS_CODES_BY_CODE
 } from './statusCodes'
 import { StatusCodeTreeProvider } from './statusCodeTreeProvider'
-import type { StatusCodeCategory, StatusCodeInfo } from './types'
+import type { StatusCodeInfo } from './types'
 
 const STATUS_CODE_REGEX = /\b([1-5]\d{2})\b/
 const CONFIG_SECTION = 'httpStatus'
 const HOVER_FILETYPES_SETTING = 'hover.enabledFiletypes'
 const ALL_FILETYPES_WILDCARD = '*'
 
-type CategoryQuickPickItem = vscode.QuickPickItem & {
-  category: StatusCodeCategory
-}
-
 type StatusQuickPickItem = vscode.QuickPickItem & {
   status: StatusCodeInfo
-}
-
-type StatusOrBackQuickPickItem = vscode.QuickPickItem & {
-  status?: StatusCodeInfo
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -76,7 +67,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
         const markdown = new vscode.MarkdownString(
           `**${status.title}**\n\n${status.description}\n\n` +
-            `[More Info](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/${status.code})`
+            `[Open documentation](${getStatusCodeDocsUrl(status)})`
         )
         markdown.isTrusted = false
 
@@ -89,118 +80,81 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(
       'httpStatus.insertCode',
       async (argument?: unknown) => {
-        const selectedStatus = resolveStatusCode(argument)
-        if (selectedStatus) {
-          await insertCodeIntoEditor(String(selectedStatus.code))
-          return
-        }
-
-        while (true) {
-          const category = await pickCategory()
-          if (!category) {
-            return
-          }
-
-          while (true) {
-            const statusOrBack = await pickCode(category)
-            if (statusOrBack === 'back') {
-              break
-            }
-
-            if (!statusOrBack) {
-              return
-            }
-
-            await insertCodeIntoEditor(String(statusOrBack.code))
-            return
-          }
+        const status =
+          resolveStatusCode(argument) ??
+          (await pickStatus('Insert HTTP Status Code'))
+        if (status) {
+          await insertCodeIntoEditor(String(status.code))
         }
       }
-    )
-  )
-
-  context.subscriptions.push(
+    ),
+    vscode.commands.registerCommand(
+      'httpStatus.copyCode',
+      async (argument?: unknown) => {
+        const status =
+          resolveStatusCode(argument) ??
+          (await pickStatus('Copy HTTP Status Code'))
+        if (status) {
+          await vscode.env.clipboard.writeText(String(status.code))
+          vscode.window.setStatusBarMessage(
+            `Copied HTTP status code ${status.code}`,
+            3000
+          )
+        }
+      }
+    ),
     vscode.commands.registerCommand(
       'httpStatus.openDocs',
       async (argument?: unknown) => {
-        let selectedStatus = resolveStatusCode(argument)
-
-        if (!selectedStatus) {
-          const picked = await vscode.window.showQuickPick(
-            STATUS_CODES.slice()
-              .sort((a, b) => a.code - b.code)
-              .map<StatusQuickPickItem>((status) => ({
-                label: status.title,
-                description: status.category,
-                detail: status.description,
-                status
-              })),
-            { placeHolder: 'Select an HTTP status code to open docs' }
+        const status =
+          resolveStatusCode(argument) ??
+          (await pickStatus('Open HTTP Status Documentation'))
+        if (status) {
+          await vscode.env.openExternal(
+            vscode.Uri.parse(getStatusCodeDocsUrl(status))
           )
-
-          if (!picked) {
-            return
-          }
-
-          selectedStatus = picked.status
         }
-
-        const url = `https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/${selectedStatus.code}`
-        await vscode.env.openExternal(vscode.Uri.parse(url))
       }
-    )
+    ),
+    vscode.commands.registerCommand('httpStatus.searchCodes', async () => {
+      const status = await pickStatus('Search HTTP Status Codes')
+      if (!status) {
+        return
+      }
+
+      const action = await vscode.window.showQuickPick(
+        [
+          { label: 'Insert Code', command: 'httpStatus.insertCode' },
+          { label: 'Copy Code', command: 'httpStatus.copyCode' },
+          { label: 'Open Docs', command: 'httpStatus.openDocs' }
+        ],
+        { title: status.title, placeHolder: 'Choose an action' }
+      )
+
+      if (action) {
+        await vscode.commands.executeCommand(action.command, status)
+      }
+    })
   )
 }
 
-async function pickCategory(): Promise<StatusCodeCategory | undefined> {
+async function pickStatus(title: string): Promise<StatusCodeInfo | undefined> {
   const picked = await vscode.window.showQuickPick(
-    STATUS_GROUP_ORDER.map<CategoryQuickPickItem>((category) => ({
-      label: category,
-      description: `${STATUS_CODE_GROUPS[category].length} codes`,
-      category
+    STATUS_CODES.map<StatusQuickPickItem>((status) => ({
+      label: status.title,
+      description: [status.category, ...(status.aliases ?? [])].join(' · '),
+      detail: status.description,
+      status
     })),
-    { placeHolder: 'Select an HTTP status category' }
+    {
+      title,
+      placeHolder: 'Search by code, name, or keyword',
+      matchOnDescription: true,
+      matchOnDetail: true
+    }
   )
 
-  return picked?.category
-}
-
-async function pickCode(
-  category: StatusCodeCategory
-): Promise<StatusCodeInfo | 'back' | undefined> {
-  const statuses = STATUS_CODE_GROUPS[category]
-  if (statuses.length === 0) {
-    vscode.window.showWarningMessage(
-      `No status codes available for ${category}.`
-    )
-    return undefined
-  }
-
-  const picked = await vscode.window.showQuickPick(
-    [
-      {
-        label: '$(arrow-left) Back to categories',
-        detail: 'Return to 1xx, 2xx, 3xx, 4xx, 5xx, WebDAV/Other',
-        status: undefined
-      },
-      ...statuses.map<StatusQuickPickItem>((status) => ({
-        label: status.title,
-        detail: status.description,
-        status
-      }))
-    ] satisfies StatusOrBackQuickPickItem[],
-    { placeHolder: `Select an HTTP status code from ${category}` }
-  )
-
-  if (!picked) {
-    return undefined
-  }
-
-  if (!picked.status) {
-    return 'back'
-  }
-
-  return picked.status
+  return picked?.status
 }
 
 async function insertCodeIntoEditor(value: string): Promise<void> {

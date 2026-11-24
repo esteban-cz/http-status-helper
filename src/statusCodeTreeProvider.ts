@@ -34,12 +34,10 @@ export class StatusCodeTreeItem extends vscode.TreeItem {
   }
 }
 
-export class StatusCodeTreeProvider
-  implements vscode.TreeDataProvider<StatusCodeTreeItem>
-{
-  private readonly items = STATUS_CODES.slice()
-    .sort((a, b) => a.code - b.code)
-    .map((status) => new StatusCodeTreeItem(status))
+export class StatusCodeTreeProvider implements vscode.TreeDataProvider<StatusCodeTreeItem> {
+  private readonly items = STATUS_CODES.map(
+    (status) => new StatusCodeTreeItem(status)
+  )
 
   getTreeItem(element: StatusCodeTreeItem): vscode.TreeItem {
     return element

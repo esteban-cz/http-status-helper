@@ -27,4 +27,6 @@ export interface StatusCodeInfo {
   title: string
   description: string
   category: StatusCodeCategory
+  aliases?: readonly string[]
+  docsUrl?: string
 }

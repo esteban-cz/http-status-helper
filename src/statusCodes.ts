@@ -14,9 +14,9 @@
 //     You should have received a copy of the GNU General Public License
 //     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import type { StatusCodeCategory, StatusCodeInfo } from './types'
+import type { StatusCodeInfo } from './types'
 
-export const STATUS_CODES: StatusCodeInfo[] = [
+export const STATUS_CODES: readonly StatusCodeInfo[] = [
   {
     code: 100,
     title: '100 Continue',
@@ -35,7 +35,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     code: 102,
     title: '102 Processing',
     description:
-      'The server received and is processing the request, but no response is available yet.',
+      'A legacy WebDAV interim response that indicates the server is still processing the request.',
     category: 'WebDAV/Other'
   },
   {
@@ -44,6 +44,15 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     description:
       'The server is sending preliminary response headers before the final response.',
     category: '1xx'
+  },
+  {
+    code: 104,
+    title: '104 Upload Resumption Supported',
+    description:
+      'An interim response in the IETF resumable uploads draft. The server can use it to announce a resumable upload or report upload progress.',
+    category: '1xx',
+    docsUrl:
+      'https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload#section-12'
   },
   {
     code: 200,
@@ -70,7 +79,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     code: 203,
     title: '203 Non-Authoritative Information',
     description:
-      'The request succeeded, but returned metadata may come from another source.',
+      'The request succeeded and a transforming proxy modified the content of the origin server’s 200 OK response.',
     category: '2xx'
   },
   {
@@ -147,23 +156,24 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     code: 304,
     title: '304 Not Modified',
     description:
-      'The resource has not changed since the conditional request headers were sent.',
+      'The client can reuse its stored response because the conditional GET or HEAD request found that the representation was unchanged.',
     category: '3xx'
   },
   {
     code: 305,
     title: '305 Use Proxy',
     description:
-      'The requested resource must be accessed through the proxy specified by the server.',
-    category: '3xx'
+      'Deprecated. It formerly directed the client to access the resource through a specified proxy.',
+    category: '3xx',
+    docsUrl: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.6'
   },
   {
     code: 306,
-    title: '306 Switch Proxy',
-    // TODO: Refine this description if you want stricter standards wording.
-    description:
-      'Historical status code reserved for proxy switching and no longer used in modern HTTP.',
-    category: '3xx'
+    title: '306 (Unused)',
+    description: 'Reserved by HTTP Semantics for historical reasons.',
+    category: '3xx',
+    aliases: ['Switch Proxy'],
+    docsUrl: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.7'
   },
   {
     code: 307,
@@ -273,14 +283,16 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     title: '413 Content Too Large',
     description:
       'The request payload is larger than the server is willing or able to process.',
-    category: '4xx'
+    category: '4xx',
+    aliases: ['Payload Too Large', 'Request Entity Too Large']
   },
   {
     code: 414,
     title: '414 URI Too Long',
     description:
       'The request URI is longer than the server is willing to interpret.',
-    category: '4xx'
+    category: '4xx',
+    aliases: ['Request-URI Too Long']
   },
   {
     code: 415,
@@ -294,7 +306,8 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     title: '416 Range Not Satisfiable',
     description:
       'The requested byte range cannot be fulfilled for the target resource.',
-    category: '4xx'
+    category: '4xx',
+    aliases: ['Requested Range Not Satisfiable']
   },
   {
     code: 417,
@@ -307,7 +320,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     code: 418,
     title: "418 I'm a teapot",
     description:
-      "Defined in RFC 2324 as an April Fools' status for coffee/teapot humor.",
+      'An April Fools’ status from RFC 2324. HTTP Semantics reserves this code as unused.',
     category: '4xx'
   },
   {
@@ -322,7 +335,8 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     title: '422 Unprocessable Content',
     description:
       'The server understands the request syntax but cannot process the contained instructions.',
-    category: 'WebDAV/Other'
+    category: 'WebDAV/Other',
+    aliases: ['Unprocessable Entity']
   },
   {
     code: 423,
@@ -446,7 +460,7 @@ export const STATUS_CODES: StatusCodeInfo[] = [
     code: 510,
     title: '510 Not Extended',
     description:
-      'Further extensions to the request are required for the server to fulfill it.',
+      'Obsolete. It formerly indicated that the client needed to extend the request under the experimental HTTP Extension Framework.',
     category: '5xx'
   },
   {
@@ -457,34 +471,13 @@ export const STATUS_CODES: StatusCodeInfo[] = [
   }
 ]
 
-export const STATUS_GROUP_ORDER: StatusCodeCategory[] = [
-  '1xx',
-  '2xx',
-  '3xx',
-  '4xx',
-  '5xx',
-  'WebDAV/Other'
-]
-
 export const STATUS_CODES_BY_CODE = Object.fromEntries(
   STATUS_CODES.map((status) => [status.code, status] as const)
-) as Record<number, StatusCodeInfo>
+) as Partial<Record<number, StatusCodeInfo>>
 
-const grouped: Record<StatusCodeCategory, StatusCodeInfo[]> = {
-  '1xx': [],
-  '2xx': [],
-  '3xx': [],
-  '4xx': [],
-  '5xx': [],
-  'WebDAV/Other': []
+export function getStatusCodeDocsUrl(status: StatusCodeInfo): string {
+  return (
+    status.docsUrl ??
+    `https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/${status.code}`
+  )
 }
-
-for (const status of STATUS_CODES) {
-  grouped[status.category].push(status)
-}
-
-for (const category of STATUS_GROUP_ORDER) {
-  grouped[category].sort((a, b) => a.code - b.code)
-}
-
-export const STATUS_CODE_GROUPS = grouped

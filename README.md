@@ -7,7 +7,7 @@
   
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](https://choosealicense.com/licenses/gpl-3.0/)&nbsp;&nbsp;&nbsp;
   ![Maintenance](https://img.shields.io/maintenance/yes/2026?style=for-the-badge)&nbsp;&nbsp;&nbsp;
-  ![Extension Version](https://img.shields.io/github/package-json/v/esteban-cz/http-status-helper/master?style=for-the-badge&label=Version)&nbsp;&nbsp;&nbsp;
+  ![Extension Version](https://img.shields.io/github/package-json/v/esteban-cz/http-status-helper/main?style=for-the-badge&label=Version)&nbsp;&nbsp;&nbsp;
   ![GitHub last commit](https://img.shields.io/github/last-commit/esteban-cz/http-status-helper?style=for-the-badge)
   
 </sub><br><br>
@@ -25,29 +25,24 @@
 
 ## Features
 
-- Hover on a status code (for example `404`) to see:
-  - title (`404 Not Found`)
-  - short explanation
-  - MDN documentation link
-- Command to insert an HTTP status code (CMD+SHIFT+P > HTTP Status: Insert Code):
-  1. pick a category
-  2. pick a code
-  3. insert numeric value only (`404`)
-- Command to open docs for a selected code.
-- Activity Bar view with all status codes sorted numerically:
-  - select a code to open its MDN documentation
-  - use the insert action to add it to the active editor
+- Hover over a code such as `404` to see its name, a short explanation, and a documentation link.
+- Run **HTTP Status: Search Codes** in the Command Palette. Search by number, name, or keyword, then insert the code, copy it, or open its documentation.
+- Search familiar names such as **Unprocessable Entity** to find **422 Unprocessable Content**.
+
+The catalog uses the [IANA HTTP Status Code Registry](https://www.iana.org/assignments/http-status-codes/) and links to [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) or the relevant specification. The entry for `104` is marked as an IETF draft.
 
 ## Commands
 
-- `HTTP Status: Insert Code` (`httpStatus.insertCode`)
-- `HTTP Status: Open Docs` (`httpStatus.openDocs`)
+| Command | Action |
+| --- | --- |
+| `HTTP Status: Search Codes` | Look up a code and choose what to do with it. |
+| `HTTP Status: Insert Code` | Insert the numeric code at each cursor or replace the selected text. |
+| `HTTP Status: Copy Code` | Copy the numeric code to the clipboard. |
+| `HTTP Status: Open Docs` | Open the documentation for a code. |
 
 ## Status Code Sidebar
 
-Select the HTTP Status Helper icon in the Activity Bar to open the complete,
-numerically sorted status code list. Select a code to open its documentation, or
-use its insert action to add the numeric code at the current editor selection.
+Open **HTTP Status Helper** from the Activity Bar to browse the catalog in numeric order. Use the search button to look up a code, select a row to open its documentation, or use the row’s insert and copy buttons.
 
 ## Settings
 
@@ -59,6 +54,12 @@ use its insert action to add the numeric code at the current editor selection.
 ---
 
 ## Release Notes
+
+## v1.1.0
+
+- Added searchable lookup and a clipboard action to the Command Palette and sidebar.
+- Made **Insert Code** searchable in a single step.
+- Added historical search names, refreshed documentation links, and added the draft `104` status.
 
 ## v1.0.2
 
