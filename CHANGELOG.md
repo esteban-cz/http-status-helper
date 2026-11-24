@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.1.0
+## v1.1.0 - 11/24/2026
 
 - Added **Search Codes** and **Copy Code** to the Command Palette and sidebar.
 - Replaced the insert command's category picker with search by number, name, and keyword.
